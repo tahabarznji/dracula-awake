@@ -8,6 +8,7 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$(swift build -c release --show-bin-path)/Dracula" "$APP/Contents/MacOS/"
 cp Info.plist "$APP/Contents/"
+cp helper/dracula-lid.sh helper/install.sh "$APP/Contents/Resources/"
 SET=.build/AppIcon.iconset
 rm -rf "$SET"; mkdir -p "$SET"
 for s in 16 32 128 256 512; do
