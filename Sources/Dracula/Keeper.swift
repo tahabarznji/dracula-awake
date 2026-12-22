@@ -15,9 +15,25 @@ final class Keeper {
         var lidReady: () -> Bool = { LidGuard.isInstalled && LidGuard.isSleepDisabled }
     }
 
+    /// Why it turned itself off.
+    enum Notice: Equatable {
+        case timeUp, battery(Int), hot, refused
+        var text: String {
+            switch self {
+            case .timeUp: "Time's up. Your Mac can sleep again."
+            case .battery(let percent): "Off because the battery is at \(percent)%."
+            case .hot: "Off because the Mac was getting too hot."
+            case .refused: "macOS didn't allow Dracula to keep the Mac awake."
+            }
+        }
+    }
+
     private(set) var isOn = false
     private(set) var endsAt: Date?
-    private(set) var notice: String?
+    private(set) var notice: Notice?
+    private var session: Int?
+    /// The length to show as chosen: the running session's, or the saved one.
+    var selected: Int { session ?? minutes }
     /// True once macOS confirms that closing the lid is safe.
     private(set) var lidReady = false
 
@@ -48,6 +64,7 @@ final class Keeper {
     func start(length: Int? = nil, now: Date = .now) {
         let length = length ?? minutes
         notice = nil
+        session = length
         endsAt = length > 0 ? now.addingTimeInterval(Double(length) * 60) : nil
         hold()
         check(now: now)
@@ -62,23 +79,23 @@ final class Keeper {
         if activity == nil { activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Keeping the Mac awake") }
     }
 
-    func stop(_ why: String? = nil) {
+    func stop(_ why: Notice? = nil) {
         mac.lidEnd()
         blocker.release()
         timer?.invalidate(); timer = nil
         if let activity { ProcessInfo.processInfo.endActivity(activity) }
         activity = nil
-        isOn = false; endsAt = nil; notice = why; lidReady = false
+        isOn = false; endsAt = nil; session = nil; notice = why; lidReady = false
         onChange()
     }
 
     /// Turns off when the time is up, the battery is low or the Mac is too hot. Otherwise checks in with the lid helper.
     func check(now: Date = .now) {
         guard isOn else { return }
-        if let endsAt, now >= endsAt { return stop("Time's up. Your Mac can sleep again.") }
+        if let endsAt, now >= endsAt { return stop(.timeUp) }
         if let b = mac.battery(), !b.pluggedIn {
-            if saveBattery, b.percent <= Self.batteryLimit { return stop("Off because the battery is at \(b.percent)%.") }
-            if lid, mac.isHot() { return stop("Off because the Mac was getting too hot.") }
+            if saveBattery, b.percent <= Self.batteryLimit { return stop(.battery(b.percent)) }
+            if lid, mac.isHot() { return stop(.hot) }
         }
         if lid { mac.lidCheckIn() }
         let ready = lid && mac.lidReady()
@@ -88,6 +105,6 @@ final class Keeper {
 
     private func hold() {
         isOn = blocker.hold(screenOn: screenOn)
-        if !isOn { stop("macOS didn't allow Dracula to keep the Mac awake.") }
+        if !isOn { stop(.refused) }
     }
 }

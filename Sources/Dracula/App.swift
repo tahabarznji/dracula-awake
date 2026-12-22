@@ -24,7 +24,7 @@ struct DraculaApp: App {
         MenuBarExtra {
             Panel(keeper: keeper)
         } label: {
-            Image(nsImage: keeper.isOn ? MenuIcon.awake : MenuIcon.asleep)
+            Image(nsImage: keeper.isOn ? Art.menuOn : Art.menuOff)
                 .accessibilityLabel(keeper.isOn ? "Dracula, keeping the Mac awake" : "Dracula, off")
         }
         .menuBarExtraStyle(.window)

@@ -101,7 +101,7 @@ enum Remote {
     @MainActor static func listen(_ keeper: Keeper) {
         var last: Reply?, request: String?
         func write() {
-            let now = Reply(on: keeper.isOn, endsAt: keeper.endsAt, lidClosedOK: keeper.lidReady, notice: keeper.notice, request: request, pid: getpid())
+            let now = Reply(on: keeper.isOn, endsAt: keeper.endsAt, lidClosedOK: keeper.lidReady, notice: keeper.notice?.text, request: request, pid: getpid())
             guard now != last else { return }
             last = now
             try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)

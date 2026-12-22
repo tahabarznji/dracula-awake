@@ -18,7 +18,7 @@ import XCTest
         XCTAssertFalse(k.isOn, "choosing a time alone must not turn it on")
         k.start(now: now)
         k.check(now: now.addingTimeInterval(29 * 60)); XCTAssertTrue(k.isOn)
-        k.check(now: now.addingTimeInterval(30 * 60)); XCTAssertFalse(k.isOn); XCTAssertNotNil(k.notice)
+        k.check(now: now.addingTimeInterval(30 * 60)); XCTAssertFalse(k.isOn); XCTAssertEqual(k.notice, .timeUp)
     }
 
     func testNoTimerRunsUntilStopped() {
@@ -64,6 +64,7 @@ import XCTest
     func testOneSessionLengthIsNotSaved() {
         let k = make(), now = Date.now
         k.minutes = 60; k.start(length: 480, now: now)
-        XCTAssertEqual(k.endsAt, now.addingTimeInterval(480 * 60)); XCTAssertEqual(k.minutes, 60)
+        XCTAssertEqual(k.endsAt, now.addingTimeInterval(480 * 60)); XCTAssertEqual(k.minutes, 60); XCTAssertEqual(k.selected, 480)
+        k.stop(); XCTAssertEqual(k.selected, 60)
     }
 }
