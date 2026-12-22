@@ -3,10 +3,11 @@ import SwiftUI
 struct Panel: View {
     @Bindable var keeper: Keeper
     @State private var atLogin = LoginItem.isOn
-    @State private var loginError: String?
+    @State private var problem: String?
+    @State private var settingUp = false
     @State private var custom = "45"     // text, so Set works without pressing Return first
 
-    private let choices = [(30, "30 min"), (60, "1 hour"), (120, "2 hours"), (0, "Until I stop")]
+    private let choices = [(60, "1 hour"), (120, "2 hours"), (240, "4 hours"), (480, "8 hours"), (1440, "24 hours"), (0, "No limit")]
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -21,15 +22,15 @@ struct Panel: View {
                 Toggle("Keep this Mac awake", isOn: Binding(get: { keeper.isOn }, set: { $0 ? keeper.start() : keeper.stop() }))
                     .toggleStyle(.switch).labelsHidden().controlSize(.large)
             }
-            if let text = keeper.notice ?? loginError {
+            if let text = problem ?? keeper.notice {
                 Text(text).font(.callout).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
             }
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Stay awake for").font(.callout).foregroundStyle(.secondary)
                 Grid(horizontalSpacing: 8, verticalSpacing: 8) {
-                    GridRow { choice(choices[0]); choice(choices[1]) }
-                    GridRow { choice(choices[2]); choice(choices[3]) }
+                    GridRow { ForEach(choices[..<3], id: \.0, content: choice) }
+                    GridRow { ForEach(choices[3...], id: \.0, content: choice) }
                 }
                 HStack {
                     TextField("Minutes", text: $custom).frame(width: 60).multilineTextAlignment(.trailing).onSubmit(useCustom)
@@ -41,24 +42,34 @@ struct Panel: View {
 
             Divider()
             VStack(spacing: 10) {
+                setting("Stay awake with the lid closed", Binding(get: { keeper.lid }, set: setLid)).disabled(settingUp)
+                if keeper.lid, keeper.isOn {
+                    Label(keeper.lidReady ? "Ready. You can close the lid." : "Not ready yet. Keep the lid open.",
+                          systemImage: keeper.lidReady ? "checkmark.circle.fill" : "hourglass")
+                        .font(.callout).foregroundStyle(keeper.lidReady ? .green : .orange).frame(maxWidth: .infinity, alignment: .leading)
+                }
                 setting("Keep the screen on too", $keeper.screenOn)
                 setting("Turn off at \(Keeper.batteryLimit)% battery", $keeper.saveBattery)
                 setting("Start at login", $atLogin)
             }
             Divider()
-            Button("Quit Dracula") { NSApp.terminate(nil) }.buttonStyle(.plain).foregroundStyle(.secondary).keyboardShortcut("q")
+            HStack {
+                Button("Quit Dracula") { NSApp.terminate(nil) }.keyboardShortcut("q")
+                Spacer()
+                if LidGuard.isInstalled { Button("Remove lid helper", action: removeLid).disabled(settingUp) }
+            }.buttonStyle(.plain).foregroundStyle(.secondary)
         }
-        .padding(16).frame(width: 290).tint(.blood)
+        .padding(16).frame(width: 310).tint(.blood)
         .onAppear { atLogin = LoginItem.isOn; if !choices.contains(where: { $0.0 == keeper.minutes }) { custom = String(keeper.minutes) } }
         .onChange(of: atLogin) { _, on in
             guard on != LoginItem.isOn else { return }
-            do { try LoginItem.set(on); loginError = nil } catch { loginError = error.localizedDescription }
+            do { try LoginItem.set(on); problem = nil } catch { problem = error.localizedDescription }
             atLogin = LoginItem.isOn
         }
     }
 
     @ViewBuilder private var status: some View {
-        if let end = keeper.endsAt { Text("Until \(end.formatted(date: .omitted, time: .shortened))") }
+        if let end = keeper.endsAt { Text("Until \(end.formatted(Calendar.current.isDateInToday(end) ? .dateTime.hour().minute() : .dateTime.weekday().hour().minute()))") }
         else { Text(keeper.isOn ? "Until you turn it off" : "Your Mac can sleep") }
     }
 
@@ -73,6 +84,25 @@ struct Panel: View {
 
     private func setting(_ title: String, _ on: Binding<Bool>) -> some View {
         Toggle(isOn: on) { Text(title).frame(maxWidth: .infinity, alignment: .leading) }.toggleStyle(.switch).controlSize(.mini)
+    }
+
+    /// The first time, this installs the lid helper, and macOS asks for an admin password.
+    private func setLid(_ on: Bool) {
+        problem = nil
+        guard on, !LidGuard.isInstalled else { return keeper.lid = on }
+        settingUp = true
+        Task {
+            do { try await LidGuard.install(); keeper.lid = true } catch { problem = error.localizedDescription }
+            settingUp = false
+        }
+    }
+
+    private func removeLid() {
+        settingUp = true
+        Task {
+            do { try await LidGuard.remove(); keeper.lid = false } catch { problem = error.localizedDescription }
+            settingUp = false
+        }
     }
 
     private func useCustom() {
