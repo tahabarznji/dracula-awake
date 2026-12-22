@@ -6,5 +6,6 @@ let package = Package(
     platforms: [.macOS(.v14)],
     targets: [
         .executableTarget(name: "Dracula"),
+        .testTarget(name: "DraculaTests", dependencies: ["Dracula"]),
     ]
 )
