@@ -1,0 +1,20 @@
+#!/bin/sh
+# Builds dist/Dracula.app. Pass "install" to also copy it to /Applications.
+set -eu
+cd "$(dirname "$0")"
+swift build -c release
+APP=dist/Dracula.app
+rm -rf "$APP"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$(swift build -c release --show-bin-path)/Dracula" "$APP/Contents/MacOS/"
+cp Info.plist "$APP/Contents/"
+SET=.build/AppIcon.iconset
+rm -rf "$SET"; mkdir -p "$SET"
+for s in 16 32 128 256 512; do
+  sips -z $s $s assets/icon.png --out "$SET/icon_${s}x${s}.png" >/dev/null
+  sips -z $((s*2)) $((s*2)) assets/icon.png --out "$SET/icon_${s}x${s}@2x.png" >/dev/null
+done
+iconutil -c icns "$SET" -o "$APP/Contents/Resources/AppIcon.icns"
+codesign --force --sign - "$APP"
+echo "Built $PWD/$APP"
+if [ "${1:-}" = install ]; then ditto "$APP" /Applications/Dracula.app; echo "Installed in /Applications"; fi
