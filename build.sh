@@ -18,4 +18,4 @@ done
 iconutil -c icns "$SET" -o "$APP/Contents/Resources/AppIcon.icns"
 codesign --force --sign - "$APP"
 echo "Built $PWD/$APP"
-if [ "${1:-}" = install ]; then ditto "$APP" /Applications/Dracula.app; echo "Installed in /Applications"; fi
+if [ "${1:-}" = install ]; then ditto "$APP" /Applications/Dracula.app; touch /Applications/Dracula.app; echo "Installed in /Applications"; fi
