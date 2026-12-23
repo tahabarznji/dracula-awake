@@ -1,0 +1,9 @@
+{
+  "uuid": "dracula-awake@local",
+  "name": "Dracula",
+  "description": "Keeps your computer awake, even with the lid closed. A GNOME port of the Dracula menu bar app for macOS.",
+  "shell-version": ["47", "48", "49", "50", "51"],
+  "session-modes": ["user", "unlock-dialog"],
+  "url": "https://github.com/tahabarznji/dracula-awake",
+  "version": 1
+}

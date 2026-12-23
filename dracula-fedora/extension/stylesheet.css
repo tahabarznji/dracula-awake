@@ -1,0 +1,79 @@
+/* Written by tools/make_theme.py from the colours of the original app. Edit there. */
+
+.dracula-popup .popup-menu-content { background-color: #211F27; padding: 12px; border-radius: 16px; }
+.dracula-content { width: 286px; spacing: 12px; color: #F4F2F7; }
+
+/* Header */
+.dracula-header { height: 112px; border-radius: 12px; background-color: #34313C; spacing: 14px; }
+.dracula-header.awake { background-color: transparent; background-image: url("art/night.svg"); background-size: 286px 112px; }
+.dracula-picture { width: 112px; height: 112px; }
+.dracula-asleep { width: 112px; height: 112px; background-image: url("art/asleep.svg"); background-size: 112px 112px; }
+.dracula-awake { width: 112px; height: 112px; background-image: url("art/awake.svg"); background-size: 112px 112px; }
+.dracula-header-text { spacing: 1px; }
+.dracula-title { font-size: 16px; font-weight: bold; color: #F4F2F7; }
+.dracula-status { font-size: 13px; color: #BBB6C5; padding-bottom: 9px; }
+.dracula-header.awake .dracula-title { color: #FFFFFF; }
+.dracula-header.awake .dracula-status { color: #D0D3E6; }
+
+/* The big switch, which also says On or Off */
+.dracula-big-switch { width: 76px; height: 34px; border-radius: 17px; padding: 3px; background-color: #797384; }
+.dracula-big-switch:hover { background-color: #86808F; }
+.dracula-big-switch.on { background-color: #D92637; border: 1px solid rgba(255,255,255,0.38); padding: 2px; }
+.dracula-big-switch.on:hover { background-color: #C91F30; }
+.dracula-big-switch:focus { box-shadow: inset 0 0 0 2px rgba(255,255,255,0.7); }
+.dracula-big-knob { width: 28px; height: 28px; border-radius: 14px; background-color: #FFFFFF; box-shadow: 0 1px 1px rgba(0,0,0,0.3); }
+.dracula-big-label { color: #FFFFFF; font-weight: bold; font-size: 14px; }
+
+/* The small switches */
+.dracula-switch { width: 34px; height: 20px; border-radius: 10px; padding: 2px; background-color: #77727F; }
+.dracula-switch.on { background-color: #D92637; }
+.dracula-switch-knob { width: 16px; height: 16px; border-radius: 8px; background-color: #FFFFFF; box-shadow: 0 1px 1px rgba(0,0,0,0.3); }
+
+/* Messages */
+.dracula-lid { min-height: 60px; padding: 0 12px; border-radius: 12px; spacing: 12px; background-color: #392B10;
+               border: 2px solid #EFB347; color: #FFE3AE; }
+.dracula-lid.ready { background-color: #24784F; border-width: 0; padding: 2px 14px; color: #FFFFFF; }
+.dracula-lid-title { font-size: 14px; font-weight: bold; }
+.dracula-lid-icon { width: 44px; height: 36px; background-size: 44px 36px; background-image: url("art/dark/lid-wait.svg"); }
+.dracula-lid.ready .dracula-lid-icon { background-image: url("art/dark/lid-ready.svg"); }
+.dracula-message { min-height: 36px; padding: 8px 10px; border-radius: 10px; spacing: 8px; background-color: #35323D; }
+.dracula-message.bad { background-color: #40212A; }
+.dracula-message-text { font-size: 13px; font-weight: 500; }
+.dracula-message-icon { width: 18px; height: 18px; background-size: 18px 18px; }
+.dracula-message-icon.timeUp { background-image: url("art/dark/clock.svg"); }
+.dracula-message-icon.battery { background-image: url("art/dark/battery.svg"); }
+.dracula-message-icon.hot { background-image: url("art/dark/heat.svg"); }
+.dracula-message-icon.refused { background-image: url("art/dark/problem.svg"); }
+
+/* Times */
+.dracula-section { spacing: 8px; }
+.dracula-heading { font-size: 13px; font-weight: bold; color: #B3AEBD; }
+.dracula-grid-row { spacing: 6px; }
+.dracula-time { height: 32px; border-radius: 9px; background-color: #35323D; color: #F4F2F7; font-weight: 500; }
+.dracula-time:hover { background-color: #413D4B; }
+.dracula-time:active { background-color: #514C5E; }
+.dracula-time.selected { background-color: transparent; border: 2px solid #FF9298; color: #FF9298; font-weight: bold; }
+.dracula-time.selected:hover { background-color: #413D4B; }
+.dracula-time.selected.awake { background-color: #D92637; border-width: 0; color: #FFFFFF; }
+.dracula-time.selected.awake:hover { background-color: #C91F30; }
+.dracula-time.selected.awake:active { background-color: #AC1625; }
+.dracula-time:focus { box-shadow: inset 0 0 0 2px #7D7889; }
+.dracula-time-box { spacing: 4px; }
+.dracula-tick { width: 11px; height: 11px; background-size: 11px 11px; background-image: url("art/dark/tick-off.svg"); }
+.dracula-time.awake .dracula-tick { background-image: url("art/dark/tick-on.svg"); }
+
+.dracula-custom { spacing: 8px; }
+.dracula-entry { width: 64px; min-height: 0; height: 30px; padding: 0 9px; border-radius: 8px; background-color: #17151C;
+                 color: #F4F2F7; border: 1px solid #7D7889; box-shadow: none; }
+.dracula-entry:focus { border: 2px solid #FF9298; padding: 0 8px; }
+.dracula-entry.custom { border: 2px solid #FF9298; padding: 0 8px; font-weight: bold; }
+.dracula-soft { width: 58px; height: 30px; border-radius: 8px; background-color: #35323D; color: #F4F2F7; font-weight: bold; }
+.dracula-soft:hover { background-color: #413D4B; }
+.dracula-soft:active { background-color: #514C5E; }
+.dracula-soft:focus { box-shadow: inset 0 0 0 2px #7D7889; }
+
+/* Settings */
+.dracula-settings { padding: 6px 0; border-top: 1px solid #393642; border-bottom: 1px solid #393642; }
+.dracula-row { height: 30px; padding: 0 1px; border-radius: 6px; color: #F4F2F7; }
+.dracula-row:focus { box-shadow: inset 0 0 0 2px #7D7889; }
+.dracula-row-box { spacing: 8px; }

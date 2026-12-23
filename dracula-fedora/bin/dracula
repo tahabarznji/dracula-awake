@@ -1,0 +1,139 @@
+#!/usr/bin/python3 -I
+"""Terminal commands for Dracula: start, status, stop. Ported from Remote.swift.
+
+Talks to the Dracula GNOME Shell extension over the session D-Bus.
+Exit codes: 0 done, 1 failed, 2 wrong arguments.
+"""
+import json
+import math
+import subprocess
+import sys
+import time
+from datetime import datetime, timedelta
+
+UUID = "dracula-awake@local"
+BUS_NAME = "local.DraculaAwake"
+PATH = "/local/DraculaAwake"
+MAX_MINUTES = 7 * 24 * 60
+
+HELP = """Dracula keeps this computer awake.
+
+  dracula start [--hours N | --minutes N | --no-limit] [--json]
+  dracula status [--json]
+  dracula stop [--json]
+
+Without a length, start uses the time chosen in the panel.
+Exit codes: 0 done, 1 failed, 2 wrong arguments."""
+
+
+class Bad(Exception):
+    pass
+
+
+def parse(args):
+    """Returns (command, minutes, json). minutes is None for the chosen time, 0 for no limit."""
+    if not args:
+        return "help", None, False
+    first, rest = args[0], list(args[1:])
+    as_json = "--json" in rest
+    rest = [a for a in rest if a != "--json"]
+    minutes = None
+    units = {"--minutes": 1.0, "--hours": 60.0}
+    if first == "start" and rest and rest[0] in units:
+        flag = rest[0]
+        try:
+            n = float(rest[1]) if len(rest) == 2 else math.nan
+        except ValueError:
+            n = math.nan
+        if not (math.isfinite(n) and n > 0 and n * units[flag] <= MAX_MINUTES):
+            raise Bad(f"{flag} needs a number, up to 7 days.")
+        minutes, rest = max(1, round(n * units[flag])), []
+    elif first == "start" and rest == ["--no-limit"]:
+        minutes, rest = 0, []
+    if rest:
+        raise Bad(f"Unknown option: {rest[0]}")
+    if first in ("start", "status", "stop"):
+        return first, minutes, as_json
+    if first in ("help", "-h", "--help"):
+        return "help", None, as_json
+    raise Bad(f"Unknown command: {first}")
+
+
+def call(method, *args):
+    """Calls the extension. Returns its status dict, or None when it isn't running."""
+    from gi.repository import Gio, GLib
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    params = GLib.Variant("(i)", args) if args else None
+    try:
+        reply = bus.call_sync(BUS_NAME, PATH, BUS_NAME, method, params, GLib.VariantType("(s)"),
+                              Gio.DBusCallFlags.NONE, 5000, None)
+    except GLib.Error as e:
+        if "ServiceUnknown" in str(e) or "NameHasNoOwner" in str(e):
+            return None
+        raise
+    return json.loads(reply.unpack()[0])
+
+
+def enable_extension():
+    """Turns the extension on if GNOME has it loaded but switched off."""
+    try:
+        subprocess.run(["gnome-extensions", "enable", UUID], check=False, capture_output=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return
+    for _ in range(20):
+        if call("Status") is not None:
+            return
+        time.sleep(0.25)
+
+
+def show(status, as_json, ok):
+    if as_json:
+        out = {"ok": ok, "awake": status.get("awake", False), "lid_closed_ok": status.get("lid_closed_ok", False)}
+        for key in ("remaining_seconds", "message"):
+            if key in status:
+                out[key] = status[key]
+        print(json.dumps(out, sort_keys=True, separators=(",", ":")))
+    elif status.get("awake"):
+        if "remaining_seconds" in status:
+            end = datetime.now() + timedelta(seconds=status["remaining_seconds"])
+            until = "until " + end.strftime("%a %d %b %H:%M")
+        else:
+            until = "until you stop it"
+        lid = "stays awake" if status.get("lid_closed_ok") else "sleeps"
+        print(f"Awake {until}. Lid closed: {lid}.")
+    else:
+        print(f"Off. {status.get('message', 'Your computer can sleep.')}")
+    return 0 if ok else 1
+
+
+def main(args):
+    try:
+        command, minutes, as_json = parse(args)
+    except Bad as e:
+        print(f"{e}\n\n{HELP}", file=sys.stderr)
+        return 2
+    if command == "help":
+        print(HELP)
+        return 0
+    try:
+        if command == "start":
+            status = call("Start", -1 if minutes is None else minutes)
+            if status is None:
+                enable_extension()
+                status = call("Start", -1 if minutes is None else minutes)
+            if status is None:
+                print("Dracula isn't running. Check that the extension is on:\n"
+                      f"  gnome-extensions enable {UUID}\n"
+                      "Right after installing, log out and back in once first.", file=sys.stderr)
+                return 1
+            return show(status, as_json, ok=status.get("awake", False))
+        status = call("Stop" if command == "stop" else "Status")
+        # Not running means not awake, so that is a fine answer to status and stop.
+        return show(status or {}, as_json, ok=True)
+    except Exception as e:  # noqa: BLE001 - report anything else as a failure, not a traceback
+        print(f"Dracula didn't answer: {e}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
