@@ -8,6 +8,15 @@ When he's awake, so is your Mac. When you see his coffin, your Mac can sleep as 
 
 <p align="center"><img src="assets/panel.png" width="560" alt="The Dracula panel in light and dark mode"></p>
 
+<p align="center">
+  <a href="https://github.com/tahabarznji/dracula-awake/releases/latest"><img src="https://img.shields.io/github/v/release/tahabarznji/dracula-awake?style=flat&color=b81221&label=release" alt="Latest release"></a>
+  <a href="https://github.com/tahabarznji/dracula-awake/releases"><img src="https://img.shields.io/github/downloads/tahabarznji/dracula-awake/total?style=flat&color=b81221&label=downloads" alt="Downloads"></a>
+  <img src="https://img.shields.io/badge/macOS-14%2B-000000?style=flat&logo=apple&logoColor=white" alt="macOS 14 or later">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat" alt="MIT license"></a>
+</p>
+
+<p align="center"><a href="https://github.com/tahabarznji/dracula-awake/releases/latest"><b>Download Dracula</b></a></p>
+
 ## Features
 
 - Turn it on or off from the menu bar
@@ -22,16 +31,12 @@ When he's awake, so is your Mac. When you see his coffin, your Mac can sleep as 
 
 ## Install
 
-You need macOS 14 or later and Xcode.
+1. Download the **Dracula** `.dmg` from the [latest release](https://github.com/tahabarznji/dracula-awake/releases/latest).
+2. Open it and drag **Dracula** to **Applications**.
+3. Open Dracula. It isn't notarized by Apple, so the first time macOS says it can't check it. Open **System Settings › Privacy & Security**, scroll down and click **Open Anyway**.
+4. Look for the coffin in the menu bar. Dracula has no window or Dock icon.
 
-```bash
-git clone https://github.com/tahabarznji/dracula-awake.git
-cd dracula-awake
-./build.sh install
-open /Applications/Dracula.app
-```
-
-Dracula has no window or Dock icon. Look for the coffin in the menu bar.
+It runs on macOS 14 or later, on Apple silicon and Intel. Dracula doesn't update itself, so watch this repository's releases to hear about new versions.
 
 ## Good to know
 
@@ -57,12 +62,18 @@ macOS has one system-wide setting that allows a closed lid. The helper, [`helper
 
 "Remove lid helper" in the panel deletes it again. Do that before you delete the app.
 
-## Develop
+## Build from source
+
+You need Xcode.
 
 ```bash
+git clone https://github.com/tahabarznji/dracula-awake.git
+cd dracula-awake
+./build.sh install                             # build and copy to /Applications
 swift test                                     # run the tests
 helper/test.sh                                 # test the lid helper, without admin rights
 ./build.sh                                     # build dist/Dracula.app
+./release.sh                                   # make the DMG and ZIP for a release
 swift tools/make-icon.swift assets/icon.svg assets/icon.png
 ```
 
