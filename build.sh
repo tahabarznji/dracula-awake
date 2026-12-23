@@ -2,11 +2,13 @@
 # Builds dist/Dracula.app. Pass "install" to also copy it to /Applications.
 set -eu
 cd "$(dirname "$0")"
-swift build -c release
+ARCHS=${DRACULA_ARCHS:-}      # empty: only this Mac's kind, which is faster
+swift build -c release $ARCHS
 APP=dist/Dracula.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$(swift build -c release --show-bin-path)/Dracula" "$APP/Contents/MacOS/"
+cp "$(swift build -c release $ARCHS --show-bin-path)/Dracula" "$APP/Contents/MacOS/"
+strip -S -x "$APP/Contents/MacOS/Dracula"     # drops debug info, which holds folder paths of this Mac
 cp Info.plist "$APP/Contents/"
 cp helper/dracula-lid.sh helper/install.sh "$APP/Contents/Resources/"
 SET=.build/AppIcon.iconset
